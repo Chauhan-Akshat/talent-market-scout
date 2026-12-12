@@ -1,0 +1,15 @@
+# secrets
+.env
+
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# the assessment document must NEVER be committed
+*.pdf
+
+# editor / OS
+.vscode/
+.DS_Store

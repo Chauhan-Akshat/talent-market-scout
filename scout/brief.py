@@ -19,7 +19,7 @@ You receive FACTS computed from real job postings. Rules:
 1. Use ONLY numbers that appear in FACTS. Never invent, estimate or recompute numbers.
 2. insights: write 4-6 items. Each uses exactly one fact_id from FACTS and states the finding
    in one clear sentence including its numbers. Use different fact_ids.
-3. summary: 2-3 sentences on the market for this role and location.
+3. summary: 2-3 sentences that include at least two concrete numbers from FACTS.
 4. suggested_title: the standard, most useful job title for the ad.
 5. top_skills: 5-8 skills copied from the top_skills fact, most requested first.
 6. outlook: exactly one of Favourable / Competitive / Hard to fill, plus a one-line reason.
@@ -29,6 +29,7 @@ You receive FACTS computed from real job postings. Rules:
    - Hard to fill: niche or demanding skill mix, concentrated demand, or wide/high pay hinting at
      scarce talent.
    Mention that the rating is inferred from demand signals.
+   The one-line reason must cite at least one number from FACTS.
 Keep wording plain and client-ready."""
 
 

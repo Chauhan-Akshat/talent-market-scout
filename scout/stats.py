@@ -215,5 +215,8 @@ def salary_band_text(stats: dict) -> str:
     p = stats.get("pay")
     if not p:
         return "Not enough disclosed salary data to recommend a band."
-    return (f"{p['currency']} {p['p25']:,} - {p['p75']:,} per year "
+    text = (f"{p['currency']} {p['p25']:,} - {p['p75']:,} per year "
             f"(median {p['median']:,}; based on {p['n_disclosed']} postings that disclose pay)")
+    if p["n_disclosed"] < MEDIUM_N:
+        text += ". Low confidence: very few postings disclose pay, treat as directional only"
+    return text

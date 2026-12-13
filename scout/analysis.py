@@ -28,7 +28,9 @@ For EACH posting in the input list return one item:
   Unrelated jobs, recruiters' spam and different professions are false.
 - skills: concrete skills/tools/technologies explicitly mentioned (e.g. SQL, Python, Tableau,
   Docker). Use the standard full name (PostgreSQL, not Postgres). No soft-skill fluff, no
-  duplicates. Empty list if none are mentioned.
+  duplicates. Only things a candidate would list on a resume as a skill, tool, technology or
+  method. EXCLUDE industry/domain terms, payment methods or products the employer sells (for
+  example UPI, banking, insurance), and company names. Empty list if none are mentioned.
 - salary_in_text: only if the description itself states pay; give low/high, period
   (hour/month/year) and the ISO currency code. Otherwise null. Never guess a salary.
 Return exactly one item per input posting."""

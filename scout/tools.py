@@ -1,13 +1,25 @@
 """The jobs API exposed as a LangChain tool the model decides how to call."""
 import os
+import re
 import time
 from typing import Tuple
 
 import requests
+from dotenv import load_dotenv
 from langchain_core.tools import tool
+
+load_dotenv()
 
 BASE = "https://api.adzuna.com/v1/api/jobs/{country}/search/{page}"
 RETRY_STATUS = {429, 500, 502, 503, 504}
+# Countries Adzuna has job data for. Anything else would return HTTP 404.
+ADZUNA_COUNTRIES = {"at", "au", "be", "br", "ca", "ch", "de", "es", "fr", "gb",
+                    "in", "it", "mx", "nl", "nz", "pl", "sg", "us", "za"}
+
+
+def _scrub(text: str) -> str:
+    """Remove API credentials from any error text (URLs in exceptions contain them)."""
+    return re.sub(r"(app_id|app_key)=[^&\s]+", r"\1=***", text)
 
 
 def _get(url: str, params: dict, attempts: int = 3) -> requests.Response:
@@ -59,6 +71,10 @@ def search_jobs(
         max_days_old: only postings newer than this many days
         page: result page, starting at 1 (50 results per page)
     """
+    country = (country or "").lower()
+    if country not in ADZUNA_COUNTRIES:
+        return (f"ERROR: Adzuna does not cover country '{country}'. "
+                f"Supported codes: {', '.join(sorted(ADZUNA_COUNTRIES))}.", [])
     app_id, app_key = os.getenv("ADZUNA_APP_ID"), os.getenv("ADZUNA_APP_KEY")
     if not app_id or not app_key:
         return "ERROR: ADZUNA_APP_ID / ADZUNA_APP_KEY not set.", []
@@ -69,8 +85,11 @@ def search_jobs(
     }
     try:
         data = _get(BASE.format(country=country, page=page), params).json()
-    except Exception as e:  # graceful failure: the model sees the error, run continues
-        return f"ERROR: {e}", []
+    except requests.HTTPError as e:   # the raw exception text contains the URL and your keys
+        code = e.response.status_code if e.response is not None else "unknown"
+        return f"ERROR: Adzuna returned HTTP {code} (check credentials, country and location).", []
+    except Exception as e:            # graceful failure: the model sees the error, run continues
+        return f"ERROR: {_scrub(str(e))}", []
     postings = [_compact(j) for j in data.get("results", [])]
     summary = (
         f"Fetched {len(postings)} postings for '{what}' in '{where}' "

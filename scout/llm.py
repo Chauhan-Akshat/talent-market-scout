@@ -1,11 +1,23 @@
-
-"""One place that creates models, so switching provider is just an env-var change."""
+"""Centralized Gemini model configuration and structured output."""
 
 import os
+import time
 
-from langchain.chat_models import init_chat_model
+from dotenv import load_dotenv
+from langchain_core.rate_limiters import InMemoryRateLimiter
+from langchain_google_genai import ChatGoogleGenerativeAI
 
-DEFAULT_MODEL = "google_genai:gemini-2.5-flash"
+load_dotenv()
+
+DEFAULT_MODEL = "gemini-3.5-flash-lite"
+
+# Paces ALL model calls (one shared limiter). Gemini's free tier allows 15 requests per
+# minute, so the default of 0.2 per second (12 per minute) stays safely under it.
+_LIMITER = InMemoryRateLimiter(
+    requests_per_second=float(os.getenv("LLM_REQUESTS_PER_SECOND", "0.2")),
+    check_every_n_seconds=0.1,
+    max_bucket_size=1,
+)
 
 
 def model_name(model: str | None = None) -> str:
@@ -13,37 +25,43 @@ def model_name(model: str | None = None) -> str:
 
 
 def get_llm(model: str | None = None):
-    # temperature 0 = as repeatable as possible
-    return init_chat_model(model_name(model), temperature=0)
+    """Create the configured Gemini chat model."""
+    name = model_name(model)
+
+    if not name.startswith("gemini-"):
+        raise ValueError(
+            f"Unsupported model '{name}'. This configuration currently uses Gemini."
+        )
+
+    # Gemini 3.x ignores temperature (and warns), so it is not passed.
+    return ChatGoogleGenerativeAI(
+        model=name, timeout=60, max_retries=2, rate_limiter=_LIMITER
+    )
 
 
 def structured_llm(schema, model: str | None = None):
-    """A model that must answer in the shape of a Pydantic class."""
-    llm = get_llm(model)
-
-    if model_name(model).startswith("openai:"):
-        return llm.with_structured_output(schema, method="function_calling")
-
-    return llm.with_structured_output(schema)
+    """Return a model configured for Pydantic structured output."""
+    return get_llm(model).with_structured_output(schema)
 
 
 def structured_invoke(schema, messages, attempts: int = 2):
-    """Call the model for structured output with retries and an optional fallback model."""
+    """Try the main model, then an optional fallback model, with a short backoff."""
+    candidates = [None] * attempts
 
-    candidates: list[str | None] = [None] * attempts
     fallback = os.getenv("FALLBACK_LLM_MODEL")
-
     if fallback:
         candidates.append(fallback)
 
     last_error = None
 
-    for model in candidates:
+    for i, model in enumerate(candidates):
+        if i > 0:
+            time.sleep(2 * i)  # free tier returns 429 when called too fast
         try:
             result = structured_llm(schema, model).invoke(messages)
 
             if result is None:
-                raise ValueError("model returned no structured output")
+                raise ValueError("Model returned no structured output.")
 
             return result
 

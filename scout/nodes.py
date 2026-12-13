@@ -8,7 +8,7 @@ from .llm import get_llm, structured_invoke
 from .postings import count_relevant, dedupe
 from .schemas import ClarityCheck, SearchPlan
 from .state import ScoutState
-from .tools import search_jobs
+from .tools import ADZUNA_COUNTRIES, search_jobs
 
 MAX_CLARIFY_ROUNDS = 2   # how many times we are willing to ask the user
 MAX_RETRIES = 2          # how many times we broaden the search (spec: at most 2)
@@ -38,18 +38,19 @@ def check_request(state: ScoutState) -> dict:
         SystemMessage(CLARITY_SYSTEM),
         HumanMessage(f"Request: {state['raw_request']}\n\nClarifications so far:\n{qa_text or 'none'}"),
     ])
-    update: dict = {
-        "request": result.request.model_dump(),
-        "notes": [f"Assumption: {a}" for a in result.assumptions],
-    }
+    # Only record assumptions from the pass that lets the run proceed, so they are not duplicated.
+    assumption_notes = [f"Assumption: {a}" for a in dict.fromkeys(result.assumptions)]
+    update: dict = {"request": result.request.model_dump()}
     questions = [q for q in result.questions if q.strip()][:3]
     if result.is_clear or not questions:
-        update.update(is_clear=True, pending_questions=[])
+        update.update(is_clear=True, pending_questions=[], notes=assumption_notes)
     elif rounds >= MAX_CLARIFY_ROUNDS:
         # The user's answers stayed vague. Stop asking, continue, and say so in the brief.
-        update.update(is_clear=True, pending_questions=[])
-        update["notes"].append(
-            "Request remained ambiguous after clarification; proceeded with best interpretation."
+        update.update(
+            is_clear=True, pending_questions=[],
+            notes=assumption_notes + [
+                "Request remained ambiguous after clarification; proceeded with best interpretation."
+            ],
         )
     else:
         update.update(is_clear=False, pending_questions=questions)
@@ -118,7 +119,11 @@ def fetch_postings(state: ScoutState) -> dict:
     found: list[dict] = []
     notes: list[str] = []
     for _ in range(MAX_TOOL_ROUNDS):
-        ai = llm.invoke(messages)
+        try:
+            ai = llm.invoke(messages)
+        except Exception as e:  # model unavailable or rate limited: note it and continue
+            notes.append(f"Fetch problem: the model call failed ({e}).")
+            break
         messages.append(ai)
         if not ai.tool_calls:
             break
@@ -140,6 +145,8 @@ def fetch_postings(state: ScoutState) -> dict:
 
 def route_after_fetch(state: ScoutState) -> str:
     """DECISION 2 (conditional edge): enough postings -> analyse; too few -> broaden (max 2x)."""
+    if state["plan"]["country_code"] not in ADZUNA_COUNTRIES:
+        return "analyze"     # broadening cannot help: Adzuna has no data for this country
     enough = state["relevant_count"] >= state["plan"]["min_relevant"]
     if enough or state.get("retries", 0) >= MAX_RETRIES:
         return "analyze"
@@ -148,16 +155,23 @@ def route_after_fetch(state: ScoutState) -> str:
 
 def broaden(state: ScoutState) -> dict:
     """Node: ask the model for a broader plan, then the graph loops back to fetch."""
-    plan: SearchPlan = structured_invoke(SearchPlan, [
-        SystemMessage(
-            "Too few relevant postings were found. Return a BROADER plan: add related title "
-            "variants, double max_days_old (max 365). Keep the location and country_code unless "
-            "the location is clearly too narrow."
-        ),
-        HumanMessage(json.dumps({"plan": state["plan"], "relevant_found": state["relevant_count"]})),
-    ])
-    plan = _clean_plan(plan, state["request"])
     n = state.get("retries", 0) + 1
+    try:
+        plan: SearchPlan = structured_invoke(SearchPlan, [
+            SystemMessage(
+                "Too few relevant postings were found. Return a BROADER plan: add related title "
+                "variants, double max_days_old (max 365). Keep the location and country_code unless "
+                "the location is clearly too narrow."
+            ),
+            HumanMessage(json.dumps({"plan": state["plan"], "relevant_found": state["relevant_count"]})),
+        ])
+    except Exception as e:
+        # Model unavailable: stop retrying and continue with what we have.
+        return {
+            "retries": MAX_RETRIES,
+            "notes": [f"Could not broaden the search (model call failed: {e}). Continuing with current postings."],
+        }
+    plan = _clean_plan(plan, state["request"])
     return {
         "plan": plan.model_dump(),
         "retries": n,

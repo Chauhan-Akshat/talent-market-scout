@@ -64,7 +64,7 @@ def test_full_stats_and_pay_disclosure():
     assert s["pay_disclosure_share"] == 0.8
     assert s["top_employers"][0] == {"name": "A", "postings": 3}
     assert s["recency"]["median_age_days"] == 2.0
-    assert "INR" in salary_band_text(s)
+    assert "₹" in salary_band_text(s)
     assert {f["id"] for f in build_facts(s)} >= {"demand_volume", "compensation", "top_skills"}
 
 

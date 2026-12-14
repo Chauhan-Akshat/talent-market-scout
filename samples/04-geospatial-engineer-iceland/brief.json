@@ -1,0 +1,30 @@
+{
+  "role": "Geospatial Data Engineer",
+  "location": "Iceland",
+  "summary": "No relevant postings were found for Geospatial Data Engineer in Iceland, so no market brief could be produced.",
+  "insights": [],
+  "recommendations": {
+    "suggested_title": "Geospatial Data Engineer",
+    "salary_band": "Not enough disclosed salary data to recommend a band.",
+    "top_skills": []
+  },
+  "hiring_outlook": {
+    "rating": "Competitive",
+    "reason": "Insufficient data: this is a neutral placeholder, not a real assessment."
+  },
+  "run_notes": {
+    "questions_and_answers": [],
+    "postings_fetched": 0,
+    "postings_analysed": 0,
+    "relevant_postings": 0,
+    "search_retries": 0,
+    "assumptions_and_notes": [
+      "Assumption: Assuming no specific seniority requirement",
+      "Assumption: Assuming no specific remote preference",
+      "Assumption: Assuming currency is ISK for Iceland",
+      "Fetch problem: ERROR: Adzuna does not cover country 'is'. Supported codes: at, au, be, br, ca, ch, de, es, fr, gb, in, it, mx, nl, nz, pl, sg, us, za.",
+      "Fetch attempt 1: 0 postings returned, 0 unique in total.",
+      "Analysing 0 postings in 0 batch(es) of up to 25."
+    ]
+  }
+}

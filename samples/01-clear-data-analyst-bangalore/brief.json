@@ -1,0 +1,68 @@
+{
+  "role": "Data Analyst",
+  "location": "Bangalore",
+  "summary": "The talent market for Data Analyst in Bangalore shows moderate hiring demand with 53 relevant postings from 47 distinct employers. Compensation is visible in a small fraction of ads, with a median pay of 1475000 INR per year.",
+  "insights": [
+    {
+      "finding": "There are 53 relevant postings out of 97 fetched postings for this role.",
+      "fact_id": "demand_volume",
+      "confidence": "High",
+      "n_postings": 53
+    },
+    {
+      "finding": "A share of 37.7% of relevant postings were posted in the last 7 days.",
+      "fact_id": "demand_recency",
+      "confidence": "High",
+      "n_postings": 53
+    },
+    {
+      "finding": "Hiring demand is spread across 47 distinct employers in the market.",
+      "fact_id": "top_employers",
+      "confidence": "High",
+      "n_postings": 53
+    },
+    {
+      "finding": "Only 7.5% of postings are currently disclosing pay details.",
+      "fact_id": "pay_disclosure",
+      "confidence": "High",
+      "n_postings": 53
+    },
+    {
+      "finding": "The median compensation stands at 1475000 INR per year based on 4 postings with pay.",
+      "fact_id": "compensation",
+      "confidence": "Low",
+      "n_postings": 4
+    }
+  ],
+  "recommendations": {
+    "suggested_title": "Data Analyst",
+    "salary_band": "\u20b912.4 lakh - \u20b915.2 lakh per annum (median \u20b914.8 lakh; based on 4 postings that disclose pay). Low confidence: very few postings disclose pay; treat as directional only.",
+    "top_skills": [
+      "SQL",
+      "Power BI",
+      "Power Query",
+      "DAX",
+      "PL/SQL",
+      "Python",
+      "SAS",
+      "PySpark"
+    ]
+  },
+  "hiring_outlook": {
+    "rating": "Competitive",
+    "reason": "The market has 53 relevant postings across 47 employers, indicating substantial employer demand. This is inferred from demand signals."
+  },
+  "run_notes": {
+    "questions_and_answers": [],
+    "postings_fetched": 97,
+    "postings_analysed": 97,
+    "relevant_postings": 53,
+    "search_retries": 0,
+    "assumptions_and_notes": [
+      "Assumption: Defaulted to India (in) country code for Bangalore",
+      "Assumption: Assumed INR as the default currency",
+      "Fetch attempt 1: 105 postings returned, 97 unique in total.",
+      "Analysing 97 postings in 4 batch(es) of up to 25."
+    ]
+  }
+}

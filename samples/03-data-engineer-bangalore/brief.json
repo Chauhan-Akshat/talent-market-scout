@@ -1,0 +1,70 @@
+{
+  "role": "Data Engineer",
+  "location": "Bangalore",
+  "summary": "The talent market for Data Engineer in Bangalore shows steady activity with 82 relevant postings across 52 distinct employers. Based on demand signals, this rating is inferred from the volume and employer competition.",
+  "insights": [
+    {
+      "finding": "There are 82 relevant postings out of 133 fetched ads for this role.",
+      "fact_id": "demand_volume",
+      "confidence": "High",
+      "n_postings": 82
+    },
+    {
+      "finding": "Hiring demand is distributed among 52 distinct employers, with IBM leading at 6 postings.",
+      "fact_id": "top_employers",
+      "confidence": "High",
+      "n_postings": 82
+    },
+    {
+      "finding": "Pay is explicitly disclosed in 20.7% of the relevant postings.",
+      "fact_id": "pay_disclosure",
+      "confidence": "High",
+      "n_postings": 82
+    },
+    {
+      "finding": "A share of 30.5% of relevant postings were posted in the last 7 days.",
+      "fact_id": "demand_recency",
+      "confidence": "High",
+      "n_postings": 82
+    },
+    {
+      "finding": "The median compensation for the 17 postings with pay is 1800000 INR per year.",
+      "fact_id": "compensation",
+      "confidence": "Medium",
+      "n_postings": 17
+    }
+  ],
+  "recommendations": {
+    "suggested_title": "Data Engineer",
+    "salary_band": "\u20b912.5 lakh - \u20b922.5 lakh per annum (median \u20b918 lakh; based on 17 postings that disclose pay)",
+    "top_skills": [
+      "Python",
+      "SQL",
+      "ETL",
+      "Databricks",
+      "Apache Spark",
+      "Snowflake",
+      "AWS",
+      "PySpark"
+    ]
+  },
+  "hiring_outlook": {
+    "rating": "Competitive",
+    "reason": "The market has 82 relevant postings across 52 employers, indicating substantial employer demand. This is inferred from demand signals."
+  },
+  "run_notes": {
+    "questions_and_answers": [],
+    "postings_fetched": 133,
+    "postings_analysed": 132,
+    "relevant_postings": 82,
+    "search_retries": 0,
+    "assumptions_and_notes": [
+      "Assumption: Defaulting currency to INR for Bangalore, India",
+      "Assumption: No specific seniority or remote preference provided",
+      "Fetch attempt 1: 177 postings returned, 133 unique in total.",
+      "Analysing 133 postings in 6 batch(es) of up to 25.",
+      "A batch returned 24 of 25 postings.",
+      "1 postings were not analysed (batch failure or cap) and are excluded."
+    ]
+  }
+}

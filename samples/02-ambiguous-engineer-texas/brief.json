@@ -1,0 +1,71 @@
+{
+  "role": "Civil Engineer",
+  "location": "Texas",
+  "summary": "The talent market for Civil Engineer in Texas features a healthy volume of 111 relevant postings across 52 distinct employers. Compensation is well-defined with a median pay of 115000 USD per year.",
+  "insights": [
+    {
+      "finding": "There are a total of 111 relevant postings analyzed out of 121 fetched postings.",
+      "fact_id": "demand_volume",
+      "confidence": "High",
+      "n_postings": 111
+    },
+    {
+      "finding": "Demand is spread across 52 distinct employers, with Gpac leading at 17 postings.",
+      "fact_id": "top_employers",
+      "confidence": "High",
+      "n_postings": 111
+    },
+    {
+      "finding": "A significant share of 45.9% of postings disclose pay details.",
+      "fact_id": "pay_disclosure",
+      "confidence": "High",
+      "n_postings": 111
+    },
+    {
+      "finding": "Recent hiring is active with 29.7% of relevant postings published in the last 7 days.",
+      "fact_id": "demand_recency",
+      "confidence": "High",
+      "n_postings": 111
+    },
+    {
+      "finding": "The median annual compensation sits at 115000 USD per year based on 51 postings with pay.",
+      "fact_id": "compensation",
+      "confidence": "High",
+      "n_postings": 51
+    }
+  ],
+  "recommendations": {
+    "suggested_title": "Civil Engineer",
+    "salary_band": "USD 106,000 - USD 128,750 per annum (median USD 115,000; based on 51 postings that disclose pay)",
+    "top_skills": [
+      "AutoCAD Civil 3D",
+      "GPS",
+      "BIM",
+      "CADD",
+      "GIS",
+      "CAD"
+    ]
+  },
+  "hiring_outlook": {
+    "rating": "Competitive",
+    "reason": "The market has 111 relevant postings across 52 employers, indicating substantial employer demand. This is inferred from demand signals."
+  },
+  "run_notes": {
+    "questions_and_answers": [
+      {
+        "question": "What specific type of engineer are you looking for (e.g., Software Engineer, Mechanical Engineer, Civil Engineer)?",
+        "answer": "Civil"
+      }
+    ],
+    "postings_fetched": 121,
+    "postings_analysed": 121,
+    "relevant_postings": 111,
+    "search_retries": 0,
+    "assumptions_and_notes": [
+      "Assumption: Assuming United States based on Texas",
+      "Assumption: Assuming USD currency",
+      "Fetch attempt 1: 144 postings returned, 121 unique in total.",
+      "Analysing 121 postings in 5 batch(es) of up to 25."
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "request": "Engineer, Texas",
+  "clarifying_questions_and_answers": [
+    {
+      "question": "What specific type of engineer are you looking for (e.g., Software Engineer, Mechanical Engineer, Civil Engineer)?",
+      "answer": "Civil"
+    }
+  ]
+}

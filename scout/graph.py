@@ -3,6 +3,7 @@ from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, START, StateGraph
 
 from .analysis import analyze_batch, compute_stats_node, fan_out, prepare_batches
+from .approval import approve_plan
 from .brief import write_brief
 from .nodes import (broaden, check_request, clarify, fetch_postings, plan_search,
                     route_after_check, route_after_fetch)
@@ -15,6 +16,7 @@ def build_graph(checkpointer=None):
     g.add_node("check_request", check_request)
     g.add_node("clarify", clarify)
     g.add_node("plan_search", plan_search)
+    g.add_node("approve_plan", approve_plan)       # second pause (optional extra)
     g.add_node("fetch_postings", fetch_postings)
     g.add_node("broaden", broaden)
     g.add_node("prepare_batches", prepare_batches)
@@ -31,7 +33,8 @@ def build_graph(checkpointer=None):
     )
     g.add_edge("clarify", "check_request")
 
-    g.add_edge("plan_search", "fetch_postings")
+    g.add_edge("plan_search", "approve_plan")      # user approves or edits the plan
+    g.add_edge("approve_plan", "fetch_postings")
 
     # DECISION 2: enough postings? If not, broaden and fetch again (max 2 retries).
     g.add_conditional_edges(

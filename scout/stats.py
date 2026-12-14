@@ -211,12 +211,37 @@ def build_facts(stats: dict) -> list[dict]:
     return facts
 
 
+def format_salary(value: float, currency: str) -> str:
+    """Format annual salary in a readable currency-specific format."""
+    if currency == "INR":
+        if value >= 10_000_000:
+            amount = value / 10_000_000
+            unit = "crore"
+        else:
+            amount = value / 100_000
+            unit = "lakh"
+
+        formatted = f"{amount:.1f}".rstrip("0").rstrip(".")
+        return f"₹{formatted} {unit}"
+
+    return f"{currency} {value:,.0f}"
+
+
 def salary_band_text(stats: dict) -> str:
     p = stats.get("pay")
     if not p:
         return "Not enough disclosed salary data to recommend a band."
-    text = (f"{p['currency']} {p['p25']:,} - {p['p75']:,} per year "
-            f"(median {p['median']:,}; based on {p['n_disclosed']} postings that disclose pay)")
+
+    low = format_salary(p["p25"], p["currency"])
+    high = format_salary(p["p75"], p["currency"])
+    med = format_salary(p["median"], p["currency"])
+
+    text = (
+        f"{low} - {high} per annum "
+        f"(median {med}; based on {p['n_disclosed']} postings that disclose pay)"
+    )
+
     if p["n_disclosed"] < MEDIUM_N:
-        text += ". Low confidence: very few postings disclose pay, treat as directional only"
+        text += ". Low confidence: very few postings disclose pay; treat as directional only."
+
     return text

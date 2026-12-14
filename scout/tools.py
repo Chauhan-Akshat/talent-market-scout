@@ -8,8 +8,7 @@ import requests
 from dotenv import load_dotenv
 from langchain_core.tools import tool
 
-load_dotenv()
-
+load_dotenv(override=True)
 BASE = "https://api.adzuna.com/v1/api/jobs/{country}/search/{page}"
 RETRY_STATUS = {429, 500, 502, 503, 504}
 # Countries Adzuna has job data for. Anything else would return HTTP 404.
